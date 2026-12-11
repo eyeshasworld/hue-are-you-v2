@@ -25,6 +25,12 @@ export function SketchDefs() {
           <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="8" />
           <feDisplacementMap in="SourceGraphic" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
         </filter>
+        <filter id="boil" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3">
+            <animate attributeName="seed" values="3;11;21" dur="0.75s" calcMode="discrete" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" scale="3.4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
         <filter id="grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" />
           <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0" />
@@ -35,37 +41,44 @@ export function SketchDefs() {
   );
 }
 
-/** Three paint chips fanned out with a pencil lying across them. */
-export function ChipFan({ colors = ["#2a4d8f", "#f3e57a", "#c8212b"] }: { colors?: string[] }) {
+/** Three paint chips fanned out with a pencil lying across them.
+    The pencil lines draw themselves, then each chip's paint settles in. */
+export function ChipFan({ colors = ["#7f9aab", "#d6a94e", "#b9654a"] }: { colors?: string[] }) {
   const chips = [
     { rot: -14, x: 40, y: 40 },
     { rot: 2, x: 92, y: 22 },
     { rot: 16, x: 146, y: 40 },
   ];
+  const line = (d: string, delay: number, cls = "ink") => (
+    <path d={d} className={`${cls} draw`} pathLength={1} style={{ "--d": `${delay}s` } as React.CSSProperties} />
+  );
   return (
     <svg className="fan" viewBox="0 0 320 230" role="img" aria-label="A drawing of three paint chips and a pencil">
       {chips.map((c, i) => (
-        <g key={i} transform={`rotate(${c.rot} ${c.x + 60} ${c.y + 150})`}>
-          <g filter="url(#rough)">
-            <rect x={c.x} y={c.y} width="120" height="150" fill="#fdfcf9" />
-            <rect x={c.x + 8} y={c.y + 8} width="104" height="92" fill={colors[i]} />
+        <g key={i} className="fanchip" style={{ "--i": i } as React.CSSProperties}>
+          <g transform={`rotate(${c.rot} ${c.x + 60} ${c.y + 150})`}>
+            <g filter="url(#rough)">
+              <rect x={c.x} y={c.y} width="120" height="150" fill="#fdfcf9" className="fade" style={{ "--d": `${0.2 + i * 0.25}s` } as React.CSSProperties} />
+              <rect x={c.x + 8} y={c.y + 8} width="104" height="92" fill={colors[i]} className="paintin" style={{ "--d": `${0.9 + i * 0.25}s` } as React.CSSProperties} />
+            </g>
+            {line(wobble(c.x, c.y, c.x + 120, c.y, i + 2), 0.1 + i * 0.25)}
+            {line(wobble(c.x + 120, c.y, c.x + 120, c.y + 150, i + 5), 0.25 + i * 0.25)}
+            {line(wobble(c.x + 120, c.y + 150, c.x, c.y + 150, i + 9), 0.4 + i * 0.25)}
+            {line(wobble(c.x, c.y + 150, c.x, c.y, i + 13), 0.55 + i * 0.25)}
+            {line(wobble(c.x + 14, c.y + 118, c.x + 70, c.y + 118, i + 21, 1), 1.2 + i * 0.25, "ink thin")}
+            {line(wobble(c.x + 14, c.y + 132, c.x + 52, c.y + 132, i + 23, 1), 1.3 + i * 0.25, "ink thin")}
           </g>
-          <path d={wobble(c.x, c.y, c.x + 120, c.y, i + 2)} className="ink" />
-          <path d={wobble(c.x + 120, c.y, c.x + 120, c.y + 150, i + 5)} className="ink" />
-          <path d={wobble(c.x + 120, c.y + 150, c.x, c.y + 150, i + 9)} className="ink" />
-          <path d={wobble(c.x, c.y + 150, c.x, c.y, i + 13)} className="ink" />
-          <path d={wobble(c.x + 14, c.y + 118, c.x + 70, c.y + 118, i + 21, 1)} className="ink thin" />
-          <path d={wobble(c.x + 14, c.y + 132, c.x + 52, c.y + 132, i + 23, 1)} className="ink thin" />
         </g>
       ))}
-      {/* pencil */}
-      <g transform="translate(6 -24) rotate(-20 230 190)">
-        <path d={wobble(150, 186, 292, 186, 31)} className="ink" />
-        <path d={wobble(150, 200, 292, 200, 33)} className="ink" />
-        <path d="M150,186 L128,193 L150,200" className="ink" />
-        <path d="M134,191 L128,193 L134,195" className="ink" fill="#3a3936" />
-        <path d={wobble(292, 186, 292, 200, 35, 0.6)} className="ink" />
-        <path d={wobble(278, 186, 278, 200, 37, 0.6)} className="ink thin" />
+      <g className="pencil">
+        <g transform="translate(6 -24) rotate(-20 230 190)">
+          {line(wobble(150, 186, 292, 186, 31), 1.6)}
+          {line(wobble(150, 200, 292, 200, 33), 1.7)}
+          {line("M150,186 L128,193 L150,200", 1.85)}
+          <path d="M134,191 L128,193 L134,195" className="ink fade" fill="#3a3936" style={{ "--d": "2s" } as React.CSSProperties} />
+          {line(wobble(292, 186, 292, 200, 35, 0.6), 1.9)}
+          {line(wobble(278, 186, 278, 200, 37, 0.6), 1.95, "ink thin")}
+        </g>
       </g>
     </svg>
   );
@@ -75,8 +88,8 @@ export function ChipFan({ colors = ["#2a4d8f", "#f3e57a", "#c8212b"] }: { colors
 export function Arrow({ left = false }: { left?: boolean }) {
   return (
     <svg className="arrow" viewBox="0 0 44 18" aria-hidden="true" style={left ? { transform: "scaleX(-1)" } : undefined}>
-      <path d="M2,10 C12,8 24,11 38,8" className="ink" />
-      <path d="M30,2 C33,5 36,7 39,8 C35,10 33,13 31,16" className="ink" />
+      <path d="M2,10 C12,8 24,11 38,8" className="ink draw" pathLength={1} />
+      <path d="M30,2 C33,5 36,7 39,8 C35,10 33,13 31,16" className="ink draw" pathLength={1} style={{ "--d": ".25s" } as React.CSSProperties} />
     </svg>
   );
 }
@@ -87,7 +100,8 @@ export function Dots({ n, at }: { n: number; at: number }) {
     <span className="dots" aria-label={`Step ${at + 1} of ${n}`}>
       {Array.from({ length: n }, (_, i) => (
         <svg key={i} viewBox="0 0 14 14" aria-hidden="true">
-          <path d="M7,1.5 C10.5,1.2 12.8,4 12.5,7.2 C12.2,10.6 9.6,12.7 6.6,12.5 C3.4,12.3 1.4,9.8 1.6,6.8 C1.8,3.9 4,1.7 7.4,1.9" className="ink thin" fill={i === at ? "#3a3936" : "none"} />
+          <path d="M7,1.5 C10.5,1.2 12.8,4 12.5,7.2 C12.2,10.6 9.6,12.7 6.6,12.5 C3.4,12.3 1.4,9.8 1.6,6.8 C1.8,3.9 4,1.7 7.4,1.9" className="ink thin" />
+          {i === at && <path d="M4.5,4.5 L9,3.8 L3.5,7 L10.5,5.8 L3.6,9.6 L10,8.6 L5.5,11" className="ink thin draw" pathLength={1} style={{ "--d": ".1s" } as React.CSSProperties} />}
         </svg>
       ))}
     </span>
@@ -102,7 +116,7 @@ export function SketchGrid() {
   ]);
   return (
     <svg className="sgrid" viewBox="-4 -4 308 308" preserveAspectRatio="none" aria-hidden="true">
-      {lines.map((d, i) => <path key={i} d={d} className="ink" vectorEffect="non-scaling-stroke" />)}
+      {lines.map((d, i) => <path key={i} d={d} className="ink draw" pathLength={1} vectorEffect="non-scaling-stroke" style={{ "--d": `${0.1 + i * 0.08}s` } as React.CSSProperties} />)}
     </svg>
   );
 }

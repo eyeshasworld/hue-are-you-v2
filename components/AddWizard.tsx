@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Chip } from "./Chip";
 import Stepper from "./Stepper";
 import { LIMITS, type Entry, type EntryInput } from "@/lib/types";
+import { setPencilColor } from "@/lib/cursor";
 
 const SWATCHES = ["#1f3a5f", "#2a4d8f", "#7fa7c9", "#cfe0e8", "#1f5a36", "#7c9a5e", "#d9d3a1", "#f3e57a", "#e8a33d", "#c8572b", "#c8212b", "#8a2a3b", "#f2c4c4", "#ff5fa2", "#6b4a8a", "#b9a7d6", "#e9dcc9", "#c8b6a6", "#7a5c45", "#5b6670", "#9fb0c4", "#2b2a28", "#f4f1ea"];
 
@@ -67,11 +68,15 @@ export default function AddWizard({ mine, onSave, onRemove, onCancel }: {
     ? { who: mine.who, love: { ...mine.love }, hate: { ...mine.hate } }
     : { who: "", love: { hex: "#2f5d8a", name: "", why: "" }, hate: { hex: "#c9b46a", name: "", why: "" } });
   const [i, setI] = useState(0);
+  const [dir, setDir] = useState<"fwd" | "rev">("fwd");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const step = STEPS[i];
   useEffect(() => { field.current?.focus(); }, [i]);
+  // the pencil cursor takes on whichever color you're working with
+  const activeHex = step.kind === "who" ? null : form[step.side].hex;
+  useEffect(() => { if (activeHex) setPencilColor(activeHex); }, [activeHex]);
 
   const value = step.kind === "who" ? form.who : step.kind === "color" ? form[step.side].hex : form[step.side][step.kind];
   const set = (v: string) => {
@@ -83,7 +88,7 @@ export default function AddWizard({ mine, onSave, onRemove, onCancel }: {
   async function next(ev: React.FormEvent) {
     ev.preventDefault();
     if (!value.trim()) return;
-    if (!last) { setI(i + 1); return; }
+    if (!last) { setDir("fwd"); setI(i + 1); return; }
     setBusy(true); setErr("");
     const e = await onSave(form);
     setBusy(false);
@@ -101,7 +106,7 @@ export default function AddWizard({ mine, onSave, onRemove, onCancel }: {
     step.kind === "why" ? "a sentence or two" : "";
 
   return (
-    <form className="screen" onSubmit={next} key={i}>
+    <form className={`screen ask ${dir}`} onSubmit={next} key={i}>
       <h2 className="q">{question}</h2>
       {hint && <p className="quiet">{hint}</p>}
       {step.kind === "color" ? (
@@ -117,7 +122,7 @@ export default function AddWizard({ mine, onSave, onRemove, onCancel }: {
       )}
       {err && <p className="note err">{err}</p>}
       <Stepper at={i} n={STEPS.length}
-        onBack={i > 0 ? () => setI(i - 1) : onCancel} backLabel={i > 0 ? "back" : "cancel"}
+        onBack={i > 0 ? () => { setDir("rev"); setI(i - 1); } : onCancel} backLabel={i > 0 ? "back" : "cancel"}
         onNext={() => {}} nextLabel={last ? (busy ? "adding…" : mine ? "save" : "add to the sheet") : "next"}
         nextDisabled={busy || !value.trim()} />
       {mine && i === 0 && <p className="quiet"><button type="button" className="link" disabled={busy} onClick={async () => { setBusy(true); const e = await onRemove(); setBusy(false); if (e) setErr(e); }}>remove my chips</button></p>}

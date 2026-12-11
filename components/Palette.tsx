@@ -13,7 +13,7 @@ export default function Palette({ entries, side }: { entries: Entry[]; side: "lo
         {entries.map((e, i) => {
           const c = e[side];
           return (
-            <div className="item" key={e.id}>
+            <div className="item" key={e.id} style={{ "--i": i } as React.CSSProperties}>
               <Chip hex={c.hex} seed={e.id.charCodeAt(e.id.length - 1) + i + (side === "hate" ? 1 : 0)} label={c.name}
                 flipped={on.has(e.id)} onFlip={() => toggle(e.id)}
                 back={<><b>{e.who}</b><span>{c.why}</span></>} />
@@ -22,7 +22,7 @@ export default function Palette({ entries, side }: { entries: Entry[]; side: "lo
           );
         })}
       </div>
-      {entries.length > 1 && <p className="quiet"><button className="link" onClick={() => setOn(allOn ? new Set() : new Set(entries.map((e) => e.id)))}>{allOn ? "turn them all back" : "turn them all over"}</button></p>}
+      {entries.length > 1 && <p className="flipall"><button className="link" onClick={() => setOn(allOn ? new Set() : new Set(entries.map((e) => e.id)))}>{allOn ? "turn them all back" : "turn them all over"}</button></p>}
     </>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Archivo } from "next/font/google";
 import { SketchDefs } from "@/components/Doodles";
+import PencilCursor from "@/components/PencilCursor";
 import "./globals.css";
 
 /* Headings, labels and body text: ZT Bros Oskon 90s. */
@@ -22,14 +23,14 @@ const hand = localFont({ src: "./fonts/NilliesLoveLetters.ttf", weight: "400", v
 const print = Archivo({ weight: "600", subsets: ["latin"], variable: "--font-print" });
 
 export const metadata: Metadata = {
-  title: "Hue Are You",
+  title: "hue are you",
   description: "Pick the color you're most drawn to and the one you're least drawn to, with your friends. Get two paint-chip palettes and your group's color story.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${hand.variable} ${print.variable}`}>
-      <body><SketchDefs />{children}</body>
+      <body><SketchDefs /><PencilCursor />{children}</body>
     </html>
   );
 }

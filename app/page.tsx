@@ -34,13 +34,14 @@ export default function Home() {
 
   return (
     <main className="sheet">
-      {screen !== "hello" && <button className="brand link" onClick={() => setScreen("hello")}>hue are you?</button>}
+      <header className="top">{screen !== "hello" && <button className="wordmark" onClick={() => setScreen("hello")}>hue are you</button>}</header>
+      <div className="stage">
 
       {screen === "hello" && (
         <div className="screen hello">
           <ChipFan />
-          <h1>Hue are you?</h1>
-          <p className="lede">Pick the color you&apos;re most drawn to right now, and the one you&apos;re least drawn to. Your friends do the same.</p>
+          <h1 className="title">hue are you?</h1>
+          <p className="tagline">one color you love, one you don&apos;t. compare with friends.</p>
           <p style={{ marginTop: 34 }}><button className="big" onClick={() => setScreen("start")}>start a sheet</button></p>
           <p className="quiet" style={{ marginTop: 22 }}>
             <button className="link" onClick={() => setScreen("join")}>join with a link</button>
@@ -51,7 +52,7 @@ export default function Home() {
       )}
 
       {screen === "start" && (
-        <form className="screen" onSubmit={start}>
+        <form className="screen ask" onSubmit={start}>
           <h2 className="q">What&apos;s your group called?</h2>
           <p className="quiet">like “the sunday dinner lot”</p>
           <input className="handin" autoFocus maxLength={LIMITS.groupName} value={name} onChange={(e) => setName(e.target.value)} aria-label="Group name" />
@@ -61,7 +62,7 @@ export default function Home() {
       )}
 
       {screen === "join" && (
-        <form className="screen" onSubmit={(e) => { e.preventDefault(); const c = toCode(code); if (c.length >= 3) router.push(`/g/${c}`); }}>
+        <form className="screen ask" onSubmit={(e) => { e.preventDefault(); const c = toCode(code); if (c.length >= 3) router.push(`/g/${c}`); }}>
           <h2 className="q">Paste the link a friend sent you</h2>
           <p className="quiet">or just the group code</p>
           <input className="handin" autoFocus autoCapitalize="off" maxLength={200} value={code} onChange={(e) => setCode(e.target.value)} aria-label="Invite link or group code" />
@@ -71,10 +72,11 @@ export default function Home() {
 
       {screen === "example" && (
         <>
-          <p className="quiet">an example sheet, with made-up friends</p>
+          <p className="quiet center">an example sheet, with made-up friends</p>
           <Results entries={SAMPLE_ENTRIES} story={SAMPLE_STORY} groupName="The example crew" />
         </>
       )}
+      </div>
     </main>
   );
 }

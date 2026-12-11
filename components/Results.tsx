@@ -35,7 +35,7 @@ export default function Results({ entries, story, groupName, inviteUrl, action, 
   if (!story) {
     pages.push({ key: "story", body: (
       <div className="center">
-        <h2>Our color story</h2>
+        <h2>our color story</h2>
         <p className="lede">{entries.length < 2 ? "Once two or more friends are on the sheet, " : ""}Claude reads every color and every reason, gives your group a color identity, and places each of you on a chart.</p>
         {readButton}
       </div>
@@ -117,15 +117,17 @@ export default function Results({ entries, story, groupName, inviteUrl, action, 
   pages.push({ key: "share", body: <Share entries={entries} story={story} groupName={groupName} inviteUrl={inviteUrl} /> });
 
   const [at, setAt] = useState(0);
+  const [dir, setDir] = useState<"fwd" | "rev">("fwd");
+  const go = (n: number) => { setDir(n > at ? "fwd" : "rev"); setAt(n); };
   const page = Math.min(at, pages.length - 1);
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [page]);
 
   return (
-    <div>
-      <div className="screen" key={pages[page].key}>{pages[page].body}</div>
+    <div className="results">
+      <div className={`screen ${dir}`} key={pages[page].key}>{pages[page].body}</div>
       <Stepper at={page} n={pages.length}
-        onBack={page > 0 ? () => setAt(page - 1) : undefined}
-        onNext={page < pages.length - 1 ? () => setAt(page + 1) : undefined} />
+        onBack={page > 0 ? () => go(page - 1) : undefined}
+        onNext={page < pages.length - 1 ? () => go(page + 1) : undefined} />
     </div>
   );
 }

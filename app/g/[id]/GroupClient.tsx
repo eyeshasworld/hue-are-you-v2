@@ -47,14 +47,15 @@ export default function GroupClient({ id, start }: { id: string; start: "intro" 
 
   if (missing) return (
     <main className="sheet">
-      <div className="screen hello">
+      <header className="top"><Link className="wordmark" href="/">hue are you</Link></header>
+      <div className="stage"><div className="screen hello">
         <h1>We couldn&apos;t find that sheet</h1>
         <p className="lede">Check the link, or start a new one.</p>
         <p style={{ marginTop: 30 }}><Link className="big" href="/">start a sheet</Link></p>
-      </div>
+      </div></div>
     </main>
   );
-  if (!view) return <main className="sheet"><p className="quiet">opening the sheet…</p></main>;
+  if (!view) return <main className="sheet"><header className="top"><Link className="wordmark" href="/">hue are you</Link></header><div className="stage"><p className="quiet center loading">opening the sheet…</p></div></main>;
 
   const { group, entries } = view;
   const myEntry = entries.find((e) => e.id === mine?.id) ?? null;
@@ -98,7 +99,11 @@ export default function GroupClient({ id, start }: { id: string; start: "intro" 
 
   return (
     <main className="sheet">
-      {screen !== "intro" && <button className="brand link" onClick={() => setScreen("intro")}>{group.name}</button>}
+      <header className="top">
+        <Link className="wordmark" href="/">hue are you</Link>
+        {screen !== "intro" && <button className="crumb" onClick={() => setScreen("intro")}>{group.name}</button>}
+      </header>
+      <div className="stage">
 
       {screen === "intro" && (
         <div className="screen hello">
@@ -124,6 +129,7 @@ export default function GroupClient({ id, start }: { id: string; start: "intro" 
           action={{ onRead: readStory, reading, err: storyErr }} />
       )}
 
+      </div>
       <footer><Link className="link" href="/">make one with your friends</Link></footer>
     </main>
   );
