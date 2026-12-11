@@ -1,8 +1,23 @@
 import type { Metadata } from "next";
-import { Archivo, Covered_By_Your_Grace } from "next/font/google";
+import localFont from "next/font/local";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
-const pencil = Covered_By_Your_Grace({ weight: "400", subsets: ["latin"], variable: "--font-pencil" });
+/* Headings, labels and body text: ZT Bros Oskon 90s. */
+const display = localFont({
+  src: [
+    { path: "./fonts/ZTBrosOskon90s-ExtraLight.otf", weight: "200", style: "normal" },
+    { path: "./fonts/ZTBrosOskon90s-Light.otf", weight: "300", style: "normal" },
+    { path: "./fonts/ZTBrosOskon90s-Regular.otf", weight: "400", style: "normal" },
+    { path: "./fonts/ZTBrosOskon90s-Italic.otf", weight: "400", style: "italic" },
+  ],
+  variable: "--font-display",
+});
+
+/* Everything people write themselves (color names, whys, their names): Nillie's Love Letters. */
+const hand = localFont({ src: "./fonts/NilliesLoveLetters.ttf", weight: "400", variable: "--font-hand" });
+
+/* The tiny printed code on each chip. */
 const print = Archivo({ weight: "600", subsets: ["latin"], variable: "--font-print" });
 
 export const metadata: Metadata = {
@@ -12,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${pencil.variable} ${print.variable}`}>
+    <html lang="en" className={`${display.variable} ${hand.variable} ${print.variable}`}>
       <body>{children}</body>
     </html>
   );

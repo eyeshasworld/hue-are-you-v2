@@ -8,7 +8,8 @@ const INK = "#3a3936", SOFT = "#8b8882";
 function fonts() {
   const css = getComputedStyle(document.documentElement);
   return {
-    pen: css.getPropertyValue("--font-pencil").trim() || "cursive",
+    pen: css.getPropertyValue("--font-display").trim() || "serif",
+    hand: css.getPropertyValue("--font-hand").trim() || "cursive",
     print: css.getPropertyValue("--font-print").trim() || "sans-serif",
   };
 }
@@ -39,7 +40,7 @@ async function canvas(size: Size) {
 }
 
 function head(x: CanvasRenderingContext2D, pen: string, title: string, sub: string, y: number) {
-  x.fillStyle = INK; x.font = `60px ${pen}`; x.fillText(title.toUpperCase(), 80, y);
+  x.fillStyle = INK; x.font = `300 60px ${pen}`; x.fillText(title.toUpperCase(), 80, y);
   x.fillStyle = SOFT; x.font = `32px ${pen}`; x.fillText(sub.toUpperCase(), 82, y + 48);
 }
 
@@ -60,10 +61,11 @@ export async function sheetImage(o: { side: "love" | "hate"; entries: Entry[]; g
     x.fillStyle = hex; x.fillRect(cx, cy, cw, ch);
     x.fillStyle = printColor(hex); x.font = `600 ${cols > 2 ? 12 : 15}px ${f.print}`;
     x.fillText(hex.toUpperCase(), cx + cw * 0.07, cy + ch * 0.92);
-    x.fillStyle = INK; x.font = `${fs}px ${f.pen}`;
-    const ls = wrap(x, c.name.toUpperCase(), cw).slice(0, 2);
-    ls.forEach((ln, j) => x.fillText(ln, cx, cy + ch + fs + 12 + j * fs * 1.1));
-    if (o.names) { x.fillStyle = SOFT; x.font = `${fs * 0.75}px ${f.pen}`; x.fillText(e.who.toUpperCase(), cx, cy + ch + fs + 16 + ls.length * fs * 1.1); }
+    const hs = fs * 1.3;
+    x.fillStyle = INK; x.font = `${hs}px ${f.hand}`;
+    const ls = wrap(x, c.name, cw).slice(0, 2);
+    ls.forEach((ln, j) => x.fillText(ln, cx, cy + ch + hs + 10 + j * hs * 1.05));
+    if (o.names) { x.fillStyle = SOFT; x.font = `${fs * 0.95}px ${f.hand}`; x.fillText(e.who, cx, cy + ch + hs + 18 + ls.length * hs * 1.05); }
   });
   if (o.story) { x.fillStyle = INK; x.font = `34px ${f.pen}`; x.fillText(`our color identity: ${o.story.identity}`.toUpperCase(), 80, H - 90); }
   return toBlob(cv);
@@ -93,7 +95,7 @@ export async function chartImage(o: { story: Story; entries: Entry[]; groupName:
     s.people.filter((p) => p.row === r && p.col === q).slice(0, 5).forEach((p, j) => {
       const e = byName(p.name), py = cy + fs * 3 + 18 + j * (fs + 8);
       if (e) { x.fillStyle = okHex(e.love.hex); x.fillRect(cx + 20, py - fs + 2, 14, fs); x.fillStyle = okHex(e.hate.hex); x.fillRect(cx + 36, py - fs + 2, 14, fs); }
-      if (o.names) { x.fillStyle = INK; x.font = `${fs}px ${f.pen}`; x.fillText(p.name.toUpperCase(), cx + 60, py); }
+      if (o.names) { x.fillStyle = INK; x.font = `${fs * 1.25}px ${f.hand}`; x.fillText(p.name, cx + 60, py); }
     });
   }
   x.fillStyle = SOFT; x.font = `24px ${f.pen}`; x.textAlign = "center";

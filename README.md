@@ -2,6 +2,14 @@
 
 A group color game. Each friend picks the color they're most drawn to and the one they're least drawn to right now, names it, and says why. The answers become two paint-chip palettes on a plain sheet with pencil captions. Tap a chip to flip it and see who picked it and why. Claude reads the colors and reasons and writes the group's color story: a color identity, an alignment chart that places each friend, color twins and opposites, and questions to ask each other. Sheets and the chart save as images sized for posts, stories or square.
 
+## Fonts
+
+- **ZT Bros Oskon 90s** by Zelow Type (`app/fonts/ZTBrosOskon90s-*.otf`) for headings, labels and body text.
+- **Nillie's Love Letters** by Aga Silva (`app/fonts/NilliesLoveLetters.ttf`) for everything people write: color names, whys and names.
+- Archivo (Google Fonts) for the tiny printed code on each chip.
+
+Nillie's Love Letters is free for personal, non-commercial use only. Its license says commercial use needs a paid license from the designer, and it may not be modified. The ZT Bros Oskon 90s files carry no license text; check Zelow Type's terms before a public launch.
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 20 or newer.

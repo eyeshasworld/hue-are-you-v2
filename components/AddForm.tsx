@@ -53,9 +53,9 @@ function ColorField({ title, whyLabel, namePlaceholder, value, onChange }: {
       <canvas ref={canvas} className="photo" hidden={!hasPhoto} onClick={pickFromPhoto} aria-label="Tap the photo to pick a color from it" />
       {hasPhoto && <p className="note">Tap the photo to pick a color from it.</p>}
       <label htmlFor={id + "n"}>Call it</label>
-      <input id={id + "n"} maxLength={LIMITS.colorName} placeholder={namePlaceholder} required value={value.name} onChange={(e) => onChange({ ...value, name: e.target.value })} />
+      <input className="handin" id={id + "n"} maxLength={LIMITS.colorName} placeholder={namePlaceholder} required value={value.name} onChange={(e) => onChange({ ...value, name: e.target.value })} />
       <label htmlFor={id + "w"}>{whyLabel}</label>
-      <textarea id={id + "w"} maxLength={LIMITS.why} required value={value.why} onChange={(e) => onChange({ ...value, why: e.target.value })} />
+      <textarea className="handin" id={id + "w"} maxLength={LIMITS.why} required value={value.why} onChange={(e) => onChange({ ...value, why: e.target.value })} />
     </fieldset>
   );
 }
@@ -97,7 +97,7 @@ export default function AddForm({ mine, onSave, onRemove }: {
     <form onSubmit={submit}>
       <h2>{mine ? "Change your chips" : "Add your two chips"}</h2>
       <label htmlFor="who">Your name</label>
-      <input id="who" maxLength={LIMITS.who} required style={{ maxWidth: 340 }} value={form.who} onChange={(e) => setForm({ ...form, who: e.target.value })} />
+      <input className="handin" id="who" maxLength={LIMITS.who} required style={{ maxWidth: 340 }} value={form.who} onChange={(e) => setForm({ ...form, who: e.target.value })} />
       <div className="pair">
         <ColorField title="The one I'm drawn to" whyLabel="Why this one?" namePlaceholder="the forests in madeira" value={form.love} onChange={(love) => setForm({ ...form, love })} />
         <ColorField title="The one I'm least drawn to" whyLabel="Why not?" namePlaceholder="hospital corridor" value={form.hate} onChange={(hate) => setForm({ ...form, hate })} />
