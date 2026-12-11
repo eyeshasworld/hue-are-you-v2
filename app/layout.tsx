@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Archivo } from "next/font/google";
+import { SketchDefs } from "@/components/Doodles";
 import "./globals.css";
 
 /* Headings, labels and body text: ZT Bros Oskon 90s. */
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${hand.variable} ${print.variable}`}>
-      <body>{children}</body>
+      <body><SketchDefs />{children}</body>
     </html>
   );
 }

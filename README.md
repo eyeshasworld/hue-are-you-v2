@@ -1,6 +1,6 @@
 # Hue Are You
 
-A group color game. Each friend picks the color they're most drawn to and the one they're least drawn to right now, names it, and says why. The answers become two paint-chip palettes on a plain sheet with pencil captions. Tap a chip to flip it and see who picked it and why. Claude reads the colors and reasons and writes the group's color story: a color identity, an alignment chart that places each friend, color twins and opposites, and questions to ask each other. Sheets and the chart save as images sized for posts, stories or square.
+A group color game. Each friend picks the color they're most drawn to and the one they're least drawn to right now, names it, and says why. The answers become two paint-chip palettes on a plain sheet with pencil captions. Tap a chip to flip it and see who picked it and why. Claude reads the colors and reasons and writes the group's color story: a color identity, an alignment chart that places each friend, a line about each person, and color twins and opposites. Everything is drawn by hand and shown one screen at a time. Sheets and the chart save as images sized for posts, stories or square.
 
 ## Fonts
 

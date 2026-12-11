@@ -28,23 +28,22 @@ export default function Share({ entries, story, groupName, inviteUrl }: { entrie
   }
 
   return (
-    <section>
+    <div className="center">
       <h2>Share it</h2>
-      <p className="soft">Send friends the invite link, or save an image for your feed or stories.</p>
-      {inviteUrl && <div style={{ marginTop: 8 }}><button onClick={copy}>{copied ? "Copied" : "Copy invite link"}</button></div>}
-      <div style={{ marginTop: 14 }}>
-        <span className="chk soft">Size:</span>
+      <p className="lede">Save a sheet for your feed or stories{inviteUrl ? ", or send friends the link so they can add theirs" : ""}.</p>
+      <div className="saves">
+        <button className="big" onClick={() => save("love")}>drawn to</button>
+        <button className="big" onClick={() => save("hate")}>pushed away by</button>
+        {story && <button className="big" onClick={() => save("chart")}>our chart</button>}
+      </div>
+      <p className="quiet opts">
         {(["post", "story", "square"] as const).map((s) => (
           <label className="chk" key={s}><input type="radio" name="sz" checked={size === s} onChange={() => setSize(s)} />{s}</label>
         ))}
-        <label className="chk"><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />show names</label>
-      </div>
-      <div style={{ marginTop: 8 }}>
-        <button onClick={() => save("love")}>Drawn-to sheet</button>
-        <button onClick={() => save("hate")}>Pushed-away sheet</button>
-        {story && <button onClick={() => save("chart")}>Our chart</button>}
-      </div>
+        <label className="chk"><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />names</label>
+      </p>
+      {inviteUrl && <p style={{ marginTop: 26 }}><button className="link" onClick={copy}>{copied ? "copied" : "copy invite link"}</button></p>}
       {note && <p className="note">{note}</p>}
-    </section>
+    </div>
   );
 }

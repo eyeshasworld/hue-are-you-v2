@@ -35,7 +35,6 @@ export type Story = {
   cells: string[];
   people: { name: string; col: number; row: number; title: string; read: string }[];
   kinship: Kinship[];
-  questions: string[];
 };
 
 export type Group = { id: string; name: string; created: number; story: Story | null };

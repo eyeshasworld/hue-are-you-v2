@@ -1,19 +1,20 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import Palettes from "@/components/Palettes";
-import StoryView from "@/components/StoryView";
+import { ChipFan } from "@/components/Doodles";
+import Results from "@/components/Results";
+import Stepper from "@/components/Stepper";
 import { SAMPLE_ENTRIES, SAMPLE_STORY } from "@/lib/sample";
 import { LIMITS } from "@/lib/types";
 
 const toCode = (s: string) => {
-  const t = s.trim();
-  const m = t.match(/\/g\/([a-z0-9-]+)/i);
+  const t = s.trim(), m = t.match(/\/g\/([a-z0-9-]+)/i);
   return (m ? m[1] : t).toLowerCase().replace(/[^a-z0-9-]+/g, "-");
 };
 
 export default function Home() {
   const router = useRouter();
+  const [screen, setScreen] = useState<"hello" | "start" | "join" | "example">("hello");
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,41 +22,59 @@ export default function Home() {
 
   async function start(ev: React.FormEvent) {
     ev.preventDefault();
+    if (!name.trim()) return;
     setBusy(true); setErr("");
     try {
       const res = await fetch("/api/groups", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      router.push(`/g/${data.id}`);
+      router.push(`/g/${data.id}?add=1`);
     } catch (e) { setErr((e as Error).message || "Couldn't start the sheet. Try again."); setBusy(false); }
   }
 
   return (
     <main className="sheet">
-      <header>
-        <span className="brand">Hue Are You</span>
-        <h1>What colors are we right now?</h1>
-        <p className="soft">The color you&apos;re most drawn to, the one you&apos;re least drawn to, and why. Do it with your friends, then read your group&apos;s color story.</p>
-      </header>
+      {screen !== "hello" && <button className="brand link" onClick={() => setScreen("hello")}>hue are you?</button>}
 
-      <div className="row" style={{ marginTop: 24 }}>
-        <form onSubmit={start} style={{ flex: "1 1 300px" }}>
-          <label htmlFor="gname">Start a sheet for your group</label>
-          <div className="row"><div><input id="gname" maxLength={LIMITS.groupName} placeholder="the sunday dinner lot" required value={name} onChange={(e) => setName(e.target.value)} /></div><button disabled={busy}>Start</button></div>
-        </form>
-        <form onSubmit={(e) => { e.preventDefault(); const c = toCode(code); if (c.length >= 3) router.push(`/g/${c}`); }} style={{ flex: "1 1 300px" }}>
-          <label htmlFor="gcode">Or paste an invite link or code</label>
-          <div className="row"><div><input id="gcode" maxLength={200} placeholder="sunday-dinner-k3f9" autoCapitalize="off" required value={code} onChange={(e) => setCode(e.target.value)} /></div><button>Join</button></div>
-        </form>
-      </div>
-      {err && <p className="note err">{err}</p>}
-      <p className="note">Below is an example sheet with made-up friends.</p>
+      {screen === "hello" && (
+        <div className="screen hello">
+          <ChipFan />
+          <h1>Hue are you?</h1>
+          <p className="lede">Pick the color you&apos;re most drawn to right now, and the one you&apos;re least drawn to. Your friends do the same.</p>
+          <p style={{ marginTop: 34 }}><button className="big" onClick={() => setScreen("start")}>start a sheet</button></p>
+          <p className="quiet" style={{ marginTop: 22 }}>
+            <button className="link" onClick={() => setScreen("join")}>join with a link</button>
+            <span aria-hidden="true"> · </span>
+            <button className="link" onClick={() => setScreen("example")}>see an example</button>
+          </p>
+        </div>
+      )}
 
-      <Palettes entries={SAMPLE_ENTRIES} emptyText="" />
-      <section>
-        <h2>Our color story</h2>
-        <StoryView story={SAMPLE_STORY} entries={SAMPLE_ENTRIES} note="An example reading for the example sheet." />
-      </section>
+      {screen === "start" && (
+        <form className="screen" onSubmit={start}>
+          <h2 className="q">What&apos;s your group called?</h2>
+          <p className="quiet">like “the sunday dinner lot”</p>
+          <input className="handin" autoFocus maxLength={LIMITS.groupName} value={name} onChange={(e) => setName(e.target.value)} aria-label="Group name" />
+          {err && <p className="note err">{err}</p>}
+          <Stepper at={0} n={1} onBack={() => setScreen("hello")} onNext={() => {}} nextLabel={busy ? "starting…" : "start"} nextDisabled={busy || !name.trim()} />
+        </form>
+      )}
+
+      {screen === "join" && (
+        <form className="screen" onSubmit={(e) => { e.preventDefault(); const c = toCode(code); if (c.length >= 3) router.push(`/g/${c}`); }}>
+          <h2 className="q">Paste the link a friend sent you</h2>
+          <p className="quiet">or just the group code</p>
+          <input className="handin" autoFocus autoCapitalize="off" maxLength={200} value={code} onChange={(e) => setCode(e.target.value)} aria-label="Invite link or group code" />
+          <Stepper at={0} n={1} onBack={() => setScreen("hello")} onNext={() => {}} nextLabel="join" nextDisabled={toCode(code).length < 3} />
+        </form>
+      )}
+
+      {screen === "example" && (
+        <>
+          <p className="quiet">an example sheet, with made-up friends</p>
+          <Results entries={SAMPLE_ENTRIES} story={SAMPLE_STORY} groupName="The example crew" />
+        </>
+      )}
     </main>
   );
 }

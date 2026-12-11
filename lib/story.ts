@@ -24,7 +24,6 @@ const StorySchema = z.object({
     kind: z.enum(["twins", "opposites", "crossed"]),
     text: z.string().describe("1-2 sentences on what it might mean"),
   })).describe("2-4 of the most striking pairs"),
-  questions: z.array(z.string()).describe("3 or 4 conversation starters aimed at specific people"),
 });
 
 const SYSTEM = `You read a group of friends through their colors. Each person picked the color they're most drawn to right now and the one they're least drawn to, named each, and said why.
@@ -77,6 +76,5 @@ export async function writeStory(entries: Entry[]): Promise<Story> {
       .filter((p) => names.has(p.name.toLowerCase()))
       .map((p) => ({ name: clip(p.name, 30), col: idx(p.col), row: idx(p.row), title: clip(p.title, 50), read: clip(p.read, 400) })),
     kinship: r.kinship.slice(0, 4).map((k) => ({ a: clip(k.a, 30), b: clip(k.b, 30), kind: k.kind, text: clip(k.text, 320) })),
-    questions: r.questions.slice(0, 4).map((q) => clip(q, 240)),
   };
 }

@@ -27,5 +27,4 @@ export const SAMPLE_STORY: Story = {
     { a: "Maya", b: "Leo", kind: "twins", text: "Both of you push away something \"safe\", and both favorites are about deciding to be bolder." },
     { a: "Jonah", b: "Leo", kind: "opposites", text: "Jonah wants the volume down, Leo wants it up. Same restlessness, opposite cures." },
   ],
-  questions: ["Maya, what happened on 30/03?", "Leo, when were you \"polite blue\"?", "Jonah, what is the loudest thing in your life you would turn down first?"],
 };

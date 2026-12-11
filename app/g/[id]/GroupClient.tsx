@@ -1,10 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import AddForm from "@/components/AddForm";
-import Palettes from "@/components/Palettes";
-import Share from "@/components/Share";
-import StoryView from "@/components/StoryView";
+import AddWizard from "@/components/AddWizard";
+import { ChipFan } from "@/components/Doodles";
+import Results from "@/components/Results";
 import type { EntryInput, GroupView } from "@/lib/types";
 
 type Mine = { id: string; token: string };
@@ -15,20 +14,21 @@ function loadMine(gid: string): Mine | null {
 function saveMine(gid: string, m: Mine | null) {
   try { if (m) localStorage.setItem(mineKey(gid), JSON.stringify(m)); else localStorage.removeItem(mineKey(gid)); } catch {}
 }
-
 async function json<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || "Something went wrong.");
   return data as T;
 }
 
-export default function GroupClient({ id }: { id: string }) {
+export default function GroupClient({ id, start }: { id: string; start: "intro" | "add" | "results" }) {
   const [view, setView] = useState<GroupView | null>(null);
   const [missing, setMissing] = useState(false);
   const [mine, setMine] = useState<Mine | null>(null);
+  const [screen, setScreen] = useState<"intro" | "add" | "results">(start);
   const [reading, setReading] = useState(false);
   const [storyErr, setStoryErr] = useState("");
   const [origin, setOrigin] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const refresh = useCallback(async () => {
     const res = await fetch(`/api/groups/${id}`, { cache: "no-store" });
@@ -47,18 +47,19 @@ export default function GroupClient({ id }: { id: string }) {
 
   if (missing) return (
     <main className="sheet">
-      <Link className="brand" href="/">Hue Are You</Link>
-      <h1>We couldn&apos;t find that sheet</h1>
-      <p className="soft">Check the link or code, or start a new one.</p>
-      <p style={{ marginTop: 20 }}><Link className="btn" href="/">Start a sheet</Link></p>
+      <div className="screen hello">
+        <h1>We couldn&apos;t find that sheet</h1>
+        <p className="lede">Check the link, or start a new one.</p>
+        <p style={{ marginTop: 30 }}><Link className="big" href="/">start a sheet</Link></p>
+      </div>
     </main>
   );
-  if (!view) return <main className="sheet"><Link className="brand" href="/">Hue Are You</Link><p className="soft">Opening the sheet…</p></main>;
+  if (!view) return <main className="sheet"><p className="quiet">opening the sheet…</p></main>;
 
   const { group, entries } = view;
   const myEntry = entries.find((e) => e.id === mine?.id) ?? null;
-  const story = group.story;
-  const stale = story && story.n !== entries.length;
+  const inviteUrl = origin ? `${origin}/g/${group.id}` : undefined;
+  const fanColors = entries.length ? [0, 1, 2].map((i) => entries[i % entries.length][i === 1 ? "hate" : "love"].hex) : undefined;
 
   async function save(input: EntryInput): Promise<string | null> {
     try {
@@ -70,6 +71,7 @@ export default function GroupClient({ id }: { id: string }) {
         saveMine(id, m); setMine(m);
       }
       await refresh();
+      setScreen("results");
       return null;
     } catch (e) { return (e as Error).message; }
   }
@@ -79,6 +81,7 @@ export default function GroupClient({ id }: { id: string }) {
       await json(await fetch(`/api/groups/${id}/entries/${mine.id}`, { method: "DELETE", headers: { "x-edit-token": mine.token } }));
       saveMine(id, null); setMine(null);
       await refresh();
+      setScreen("intro");
       return null;
     } catch (e) { return (e as Error).message; }
   }
@@ -88,34 +91,40 @@ export default function GroupClient({ id }: { id: string }) {
     catch (e) { setStoryErr((e as Error).message); }
     setReading(false);
   }
+  async function copy() {
+    if (!inviteUrl) return;
+    try { await navigator.clipboard.writeText(inviteUrl); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {}
+  }
 
   return (
     <main className="sheet">
-      <header>
-        <Link className="brand" href="/">Hue Are You</Link>
-        <h1>{group.name}</h1>
-        <p className="soft">The color you&apos;re most drawn to, the one you&apos;re least drawn to, and why. Tap a chip to turn it over.</p>
-        <p className="soft">Group code: <span className="up" style={{ color: "var(--ink)" }}>{group.id}</span></p>
-      </header>
+      {screen !== "intro" && <button className="brand link" onClick={() => setScreen("intro")}>{group.name}</button>}
 
-      <Palettes entries={entries} emptyText="No chips yet. Add yours below, then send your friends the invite link." />
-
-      <AddForm mine={myEntry} onSave={save} onRemove={remove} />
-
-      <section>
-        <h2>Our color story</h2>
-        {story
-          ? <StoryView story={story} entries={entries} note={stale ? "New chips arrived since this reading. Read it again to include everyone." : undefined} />
-          : <p className="soft">{entries.length < 2 ? "Once two or more friends are on the sheet, " : ""}Claude reads every color and every reason, gives the group a color identity, and places each of you on a chart, so you can see who&apos;s alike and who&apos;s opposite.</p>}
-        <div style={{ marginTop: 18 }}>
-          <button onClick={readStory} disabled={reading || entries.length < 2}>{reading ? "Reading your colors…" : story ? "Read it again" : "Read our color story"}</button>
-          {storyErr && <span className="note err">{storyErr}</span>}
+      {screen === "intro" && (
+        <div className="screen hello">
+          <ChipFan colors={fanColors} />
+          <h1>{group.name}</h1>
+          <p className="lede">
+            {entries.length === 0 ? "Nobody's added their colors yet." : entries.length === 1 ? "One friend has added their colors." : `${entries.length} friends have added their colors.`}
+          </p>
+          <p style={{ marginTop: 30 }}>
+            <button className="big" onClick={() => setScreen("add")}>{myEntry ? "change my colors" : "add my colors"}</button>
+          </p>
+          <p className="quiet" style={{ marginTop: 22 }}>
+            {entries.length > 0 && <><button className="link" onClick={() => setScreen("results")}>see the sheet</button><span aria-hidden="true"> · </span></>}
+            <button className="link" onClick={copy}>{copied ? "copied" : "copy invite link"}</button>
+          </p>
         </div>
-      </section>
+      )}
 
-      <Share entries={entries} story={story} groupName={group.name} inviteUrl={origin ? `${origin}/g/${group.id}` : undefined} />
+      {screen === "add" && <AddWizard mine={myEntry} onSave={save} onRemove={remove} onCancel={() => setScreen("intro")} />}
 
-      <footer><Link href="/">Make one with your friends</Link></footer>
+      {screen === "results" && (
+        <Results entries={entries} story={group.story} groupName={group.name} inviteUrl={inviteUrl}
+          action={{ onRead: readStory, reading, err: storyErr }} />
+      )}
+
+      <footer><Link className="link" href="/">make one with your friends</Link></footer>
     </main>
   );
 }
